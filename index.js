@@ -15,12 +15,38 @@ document.body.appendChild(renderer.domElement);
 const ctrls = new OrbitControls(camera, renderer.domElement);
 ctrls.enableDamping = true;
 
-const geometry = new THREE.BoxGeometry();
+const textLoader = new THREE.TextureLoader();
+
+const path = "./assets/textures/leather/";
+const map  = textLoader.load(`${path}baseColor.png`, (tex) => {
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 1);
+});
+
+const normalMap  = textLoader.load(`${path}normal.png`, (tex) => {
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 1);
+});
+
+const roughnessMap  = textLoader.load(`${path}roughness.png`, (tex) => {
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(8, 1);
+});
+
+const geometry = new THREE.TorusKnotGeometry(1, 0.4, 128, 16);
 const material = new THREE.MeshStandardMaterial({
-  color: 0xffff00,
+  map,
+  metalness: 0.5,
+  normalMap,
+  normalScale: new THREE.Vector2(2, 2),
+  roughnessMap
 });
 const cube = new THREE.Mesh(geometry, material);
 scene.add(cube);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+keyLight.position.set(-2, 2, 2);
+scene.add(keyLight);
 
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444);
 scene.add(hemiLight);
@@ -38,8 +64,8 @@ scene.add(gradientBackground);
 
 function animate() {
   requestAnimationFrame(animate);
-  cube.rotation.x += 0.01;
-  cube.rotation.y += 0.02;
+  // cube.rotation.x += 0.01;
+  // cube.rotation.y += 0.02;
   renderer.render(scene, camera);
   ctrls.update();
 }
